@@ -2,7 +2,7 @@
 
 A small, standalone iPhone application for calculating and displaying Shabbat and Yom Tov candle-lighting and end times. Designed for ordinary users, not programmers. No account, server, Lua interpreter or HomeKit setup is needed for the core experience.
 
-Status: Swift calculation core under development; no iPhone UI yet. The title is provisional.
+Status: Swift calculation core and shared schedule service implemented; no iPhone UI yet. See [schedule service](docs/schedule-service.md). The title is provisional.
 
 ## Version 1 goals
 

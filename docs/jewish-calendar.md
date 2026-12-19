@@ -30,10 +30,10 @@ a separate marker for Havdalah incorporated into festival Kiddush, not final
 Havdalah. The final night receives the end/Havdalah event.
 
 A period query intentionally returns entire intersecting periods by nominal
-evening date. For printable date-range exports a later service must filter
-individual timed events by their actual local civil date, including cross-
-midnight events. Display text, conservative rounding and choosing the current
-period based on wall-clock time are separate upcoming work. Special ritual
+evening date. The shared [schedule service](schedule-service.md) filters individual timed
+events by their actual local civil date (including cross-midnight events),
+rounds times conservatively, and selects the current or next period.
+Display text remains future work. Special ritual
 instructions and early-lighting customs are not inferred by this engine.
 
 As agreed, if either sunrise or sunset does not occur on the nominal local
