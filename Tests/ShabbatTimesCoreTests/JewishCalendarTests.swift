@@ -40,6 +40,16 @@ final class JewishCalendarTests: XCTestCase {
                                              festivalPreference: .israel)[0].days.count, 2)
     }
 
+    func testUnknownCountryDefaultsToDiasporaEvenInIsraelTimeZone() throws {
+        let unknown = try CalculationLocation(name: "At sea", latitude: 32, longitude: 34,
+            timeZoneIdentifier: "Asia/Jerusalem")
+        XCTAssertEqual(FestivalPreference.automatic.resolve(at: unknown), .diaspora)
+        XCTAssertEqual(FestivalPreference.israel.resolve(at: unknown), .israel)
+        let blank = try CalculationLocation(name: "Unknown", latitude: 32, longitude: 34,
+            timeZoneIdentifier: "Asia/Jerusalem", countryCode: "")
+        XCTAssertEqual(FestivalPreference.automatic.resolve(at: blank), .diaspora)
+    }
+
     func testPesachBeginsSaturdayNight() throws {
         let periods = try schedule.periods(from: date(2025, 4, 11), through: date(2025, 4, 14),
                                             observance: .diaspora)

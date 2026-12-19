@@ -8,10 +8,10 @@ ruling about the halachic international date line.
 
 ## Festival preference
 
-- Automatic: use the selected location's country code (IL = Israel, others =
-  Diaspora); if absent, use the Israel time-zone identifiers as a fallback and
-  otherwise Diaspora. The eventual location picker should supply country codes,
-  and settings should show the resolved convention.
+- Automatic: use Israel only when the selected location has country code IL.
+  All other or unknown country codes default to Diaspora, even in the Israel
+  time zone (for example, at sea). The eventual location picker should supply
+  country codes, and settings should show the resolved convention.
 - Israel or Diaspora: override the automatic choice regardless of location.
 - Rosh Hashanah is always two days. Yom Kippur is always one. Sukkot, Pesach,
   Shavuot and Shemini Atzeret/Simchat Torah follow the selected convention.

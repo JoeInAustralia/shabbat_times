@@ -13,12 +13,8 @@ public enum FestivalPreference: String, Equatable, Sendable, Codable {
         case .israel: return .israel
         case .diaspora: return .diaspora
         case .automatic:
-            if let country = location.countryCode {
-                return country == "IL" ? .israel : .diaspora
-            }
-            // Fallback when no country was supplied by the location provider.
-            return ["Asia/Jerusalem", "Asia/Tel_Aviv", "Israel"].contains(location.timeZone.identifier)
-                ? .israel : .diaspora
+            // Time zones do not establish country (e.g. at sea).
+            return location.countryCode == "IL" ? .israel : .diaspora
         }
     }
 }
