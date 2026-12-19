@@ -93,6 +93,30 @@ final class ScheduleServiceTests: XCTestCase {
         XCTAssertNotEqual(try s.currentOrNext(at: end).scheduledPeriod, snapshot.scheduledPeriod)
     }
 
+    func testConservativeRoundingAtHolyDayConjunctions() throws {
+        let s = try service()
+        let location = s.configuration.location
+        let solar = SolarCalculator()
+        // Friday of Rosh Hashanah 5785 leads into Shabbat.
+        let friday = try date(2024, 10, 4)
+        let pre = try XCTUnwrap(s.events(from: friday, through: friday).first)
+        XCTAssertEqual(pre.event.kind, .lightingBeforeSunset)
+        XCTAssertTrue(pre.event.requiresExistingFlame)
+        let rawPre = try XCTUnwrap(solar.times(on: friday, at: location).beforeSunsetLighting)
+        let roundedPre = try XCTUnwrap(pre.time.instant)
+        XCTAssertLessThanOrEqual(roundedPre, rawPre)
+        XCTAssertLessThan(rawPre.timeIntervalSince(roundedPre), 60)
+        // Saturday preceding Pesach 5785 leads into Yom Tov.
+        let saturday = try date(2025, 4, 12)
+        let post = try XCTUnwrap(s.events(from: saturday, through: saturday).first)
+        XCTAssertEqual(post.event.kind, .lightingAfterNightfall)
+        XCTAssertTrue(post.event.includesShabbatToFestivalHavdalah)
+        let rawPost = try XCTUnwrap(solar.times(on: saturday, at: location).nightfall)
+        let roundedPost = try XCTUnwrap(post.time.instant)
+        XCTAssertGreaterThanOrEqual(roundedPost, rawPost)
+        XCTAssertLessThan(roundedPost.timeIntervalSince(rawPost), 60)
+    }
+
     func testConservativeRoundingAndDateRange() throws {
         let s = try service()
         let friday = try date(2026, 12, 18)

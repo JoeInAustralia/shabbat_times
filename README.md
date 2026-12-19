@@ -9,6 +9,7 @@ Status: Swift calculation core and shared schedule service implemented; no iPhon
 - Show the next consecutive period of Shabbat and/or Yom Tov, with each relevant candle-lighting time and the final end time.
 - Provide Home Screen and Lock Screen widgets that retain their usefulness without routinely opening the app.
 - Provide optional, locally scheduled reminders.
+- Include Chanukah lighting, Sefirat HaOmer and the annual V'tein Tal U'Matar switch; see [seasonal observances](docs/seasonal-observances.md).
 - Produce printable and copyable schedules for any selected date range.
 - Expose a modest read-only calculation interface through Apple Shortcuts/App Intents.
 - Perform calendar and astronomical calculations offline, using one shared, independently testable calculation engine.
@@ -161,7 +162,7 @@ Deployment target, supported languages, library dependencies and licensing of an
 - HomeKit control, recurring or one-shot home triggers and verification of installed automations.
 - Sending iMessages directly or designing an exhaustive Shortcuts API.
 - Lua integration or an exposed scripting environment.
-- Server accounts, subscriptions, or a general Jewish calendar/zmanim suite beyond agreed requirements.
+- Server accounts, subscriptions, or a general Jewish calendar/zmanim suite beyond agreed requirements, including the three seasonal observances above.
 - Donations/payment integration, pending a separate distribution decision.
 
 ## 10. Acceptance criteria
