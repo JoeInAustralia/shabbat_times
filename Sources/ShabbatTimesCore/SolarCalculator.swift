@@ -21,11 +21,15 @@ public struct SolarCalculator: Sendable {
         let altitude: (Date) -> Double = { instant in
             self.solarAltitude(at: instant, latitude: location.latitude, longitude: location.longitude)
         }
-        guard let sunset = descendingCrossing(
+        let sunrise = descendingCrossing(from: interval.start, to: interval.end,
+                                         target: depression, altitude: { -altitude($0) })
+        guard let sunrise = sunrise, sunrise < interval.end,
+              let sunset = descendingCrossing(
             from: interval.start, to: interval.end,
             target: -depression, altitude: altitude
         ), sunset < interval.end else {
-            return DailySolarTimes(sunset: nil, beforeSunsetLighting: nil, nightfall: nil)
+            return DailySolarTimes(sunrise: nil, unavailableReason: .noSunriseOrSunset,
+                                    sunset: nil, beforeSunsetLighting: nil, nightfall: nil)
         }
 
         let nightfall: Date?
@@ -43,6 +47,8 @@ public struct SolarCalculator: Sendable {
         }
 
         return DailySolarTimes(
+            sunrise: sunrise,
+            unavailableReason: nightfall == nil ? .nightfallNotReached : nil,
             sunset: sunset,
             beforeSunsetLighting: sunset.addingTimeInterval(
                 -Double(preferences.candleLightingMinutesBeforeSunset) * 60

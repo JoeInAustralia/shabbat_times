@@ -18,15 +18,17 @@ location's time zone and the appropriate event rounding policy.
 - The Gregorian date is resolved in the selected IANA time zone (including DST).
   An event may cross civil midnight; its absolute instant remains correct.
 - The core reports astronomical candidates on any day, not actual Jewish
-  observances. No Jewish calendar, city catalogue, location acquisition, local
-  custom resolver, display rounding, widget, notification or HomeKit code yet.
+  observances; the Jewish calendar and schedule layer consumes these candidates.
+  No city catalogue, location acquisition, display rounding, widget,
+  notification or HomeKit code yet.
 - The provisional supported year range is 1900–2100; configurable offsets
   are 0–180 minutes before sunset and 1–180 minutes after sunset; angular
   nightfall is greater than 0.833° and at most 30°. These bounds are input
   sanity checks, not statements about accepted halachic customs.
 - Unavailable crossings return nil; no fabricated polar fallback.
   A one-minute crossing search can miss exceptionally brief excursions
-  near polar-day boundaries. A missing sunset also suppresses nightfall.
+  near polar-day boundaries. Either missing sunrise or missing sunset suppresses
+  all times; angular nightfall alone may be unavailable.
   Threshold times are approximate; real weather and horizon conditions vary.
 
 ## References and regression fixtures

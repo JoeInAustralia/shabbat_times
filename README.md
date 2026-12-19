@@ -2,7 +2,7 @@
 
 A small, standalone iPhone application for calculating and displaying Shabbat and Yom Tov candle-lighting and end times. Designed for ordinary users, not programmers. No account, server, Lua interpreter or HomeKit setup is needed for the core experience.
 
-Status: planning; no application code yet. The title is provisional.
+Status: Swift calculation core under development; no iPhone UI yet. The title is provisional.
 
 ## Version 1 goals
 
@@ -45,7 +45,7 @@ Use the [published Chabad calculation methodology](https://www.chabad.org/librar
 
 Elevation correction is deliberately off by default even when measured elevation is available. Offer an explicit override; capture measured elevation where valid, but never silently apply it. Store and expose the selected calculation convention, including elevation mode. Latitude and longitude are used precisely regardless of elevation mode. The actual visual horizon may differ from an ideal sea-level horizon; conventional published times are the intended default.
 
-Offer configurable candle-lighting minutes (including common presets), and end times specified either by custom solar depression (including 7.083°, 8.5°, 16.1°) or by fixed minutes after sunset (including 42, 50, 72); these are distinct methods, not universally equivalent. Support Israel and diaspora observance. Establish rounding rules, treatment of high-latitude cases (where a requested solar event may not occur), and handling of exceptional calendar transitions before implementing production calculations. Return an explicit unavailable result rather than fabricate a time.
+Offer configurable candle-lighting minutes (including common presets), and end times specified either by custom solar depression (including 7.083°, 8.5°, 16.1°) or by fixed minutes after sunset (including 42, 50, 72); these are distinct methods, not universally equivalent. Support Israel and diaspora observance, defaulting to the selected location's local convention with an explicit override. Rosh Hashanah remains two days in both modes. Establish rounding rules and review exceptional calendar transitions before release. If either sunrise or sunset is absent, withhold all observance times; if angular nightfall alone is absent, retain pre-sunset lighting but mark nightfall unavailable. Return an explicit unavailable result rather than fabricate a time.
 
 Use [Hebcal's published calculation conventions](https://www.hebcal.com/home/4463/candle-lighting-havdalah-fast-times) and [solar methodology](https://www.hebcal.com/home/94/how-accurate-are-candle-lighting-times) as independent reference material.
 
@@ -178,7 +178,7 @@ Deployment target, supported languages, library dependencies and licensing of an
 ## Open decisions
 
 - App name and visual design.
-- Exact timing algorithms, reference fixtures, rounding, high-latitude handling and transition wording. Default calculation convention and elevation mode are agreed.
+- Exact timing algorithms, reference fixtures, rounding, high-latitude handling and transition wording. Default calculation convention, elevation mode, polar policy and overridable local festival convention are agreed.
 - Detailed location selection UX, optional automatic travel detection and reminder defaults.
 - Exact App Intent schema and whether calendar export ships in version 1.
 - Minimum iOS version and distribution/licence (MIT proposed; confirm before adding the licence).

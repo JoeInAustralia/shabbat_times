@@ -7,6 +7,8 @@ public enum CalculationError: Error, Equatable {
     case missingElevation
     case invalidCivilDate
     case invalidTimingPreference
+    case invalidCalendarPattern
+    case invalidDateRange
 }
 
 public enum LocationSource: Equatable, Sendable {
@@ -23,12 +25,14 @@ public struct CalculationLocation: Equatable, Sendable {
     public let timeZone: TimeZone
     public let elevationMetres: Double?
     public let source: LocationSource
+    /// ISO country code supplied by the named-place or reverse-geocoding provider.
+    public let countryCode: String?
 
     public var displayName: String { source == .measured ? name + "*" : name }
 
     public init(name: String, latitude: Double, longitude: Double,
                 timeZoneIdentifier: String, elevationMetres: Double? = nil,
-                source: LocationSource = .named) throws {
+                source: LocationSource = .named, countryCode: String? = nil) throws {
         guard (-90...90).contains(latitude), (-180...180).contains(longitude) else {
             throw CalculationError.invalidCoordinates
         }
@@ -44,6 +48,7 @@ public struct CalculationLocation: Equatable, Sendable {
         self.timeZone = zone
         self.elevationMetres = elevationMetres
         self.source = source
+        self.countryCode = countryCode?.trimmingCharacters(in: .whitespacesAndNewlines).uppercased()
     }
 }
 
@@ -118,7 +123,14 @@ public struct TimingPreferences: Equatable, Sendable {
 /// Absolute instants. These are astronomical candidates, not a determination
 /// that an observance actually applies to the requested civil date.
 /// A nil event means the crossing does not exist or cannot be resolved.
+public enum SolarUnavailableReason: String, Equatable, Sendable {
+    case noSunriseOrSunset
+    case nightfallNotReached
+}
+
 public struct DailySolarTimes: Equatable, Sendable {
+    public let sunrise: Date?
+    public let unavailableReason: SolarUnavailableReason?
     public let sunset: Date?
     public let beforeSunsetLighting: Date?
     public let nightfall: Date?
