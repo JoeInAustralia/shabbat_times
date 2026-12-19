@@ -33,15 +33,21 @@ Generate individual typed events, not only one daily time. Distinguish pre-sunse
 
 ### Location and civil time
 
-Represent a calculation location by a display name, latitude/longitude, and an IANA time-zone identifier (e.g. Australia/Melbourne). Allow selection of a fixed location and an optional current-location mode. A fixed location remains fixed when travelling.
+Represent a calculation location by a display name, latitude/longitude, optional measured elevation and accuracy, and an IANA time-zone identifier (e.g. Australia/Melbourne). Offer named-place selection and a “Use Current Location” button that captures the device coordinates and, when valid, elevation. Reverse-geocode to a suitable locality or suburb and mark a measured rather than named-city location with an asterisk (e.g. Melbourne (Caulfield)*). The label is for display; calculations use the captured coordinates. Explain the asterisk without revealing the street address or exact coordinates on widgets or exports. The captured location remains fixed until deliberately changed; optional automatic travel handling is a separate design decision.
 
 Calculate solar events as absolute instants, using the selected location's civil date; format them with the offset for that instant, not today's offset. Use named time zones and system date/calendar facilities. Test daylight-saving changes, half-hour and other fractional offsets, southern and northern hemispheres, year boundaries, and times close to midnight. Do not silently substitute the device's location or time zone for the selected one.
 
-When automatic location is unavailable, show the last known calculation location and indicate that it is not confirmed current. On detecting a materially different location, regenerate the schedule, invalidate widgets, and replace the app's scheduled reminders. Show the calculation location on widgets and exports. A timezone change alone is not sufficient to detect travel.
+When location verification is requested but unavailable, show the last known calculation location and indicate that it is not confirmed current. On changing the selected location, regenerate the schedule, invalidate widgets, and replace the app's scheduled reminders. Show the calculation location on widgets and exports. A timezone change alone is not sufficient to detect travel.
 
 ### Calculation conventions
 
-Allow the user to choose candle-lighting offsets, nightfall/end conventions, and Israel versus diaspora observance. Support explicit local settings; do not assume every community follows one convention. Establish supported methods, defaults, rounding rules, treatment of high-latitude cases (where a requested solar event may not occur), and handling of exceptional calendar transitions before implementing production calculations. Return an explicit unavailable result rather than fabricate a time.
+Use the [published Chabad calculation methodology](https://www.chabad.org/library/article_cdo/aid/3209349/jewish/About-Our-Zmanim-Calculations.htm) as the default: sea-level sunset at a solar depression of 0.833°, candle lighting 18 minutes before sunset (unless the user selects a local custom), and the end of Shabbat/Yom Tov at 8.5° solar depression. Use the same configured end/nightfall convention for after-nightfall lighting transitions. Distinguish astronomical events from customary offsets in the engine.
+
+Elevation correction is deliberately off by default even when measured elevation is available. Offer an explicit override; capture measured elevation where valid, but never silently apply it. Store and expose the selected calculation convention, including elevation mode. Latitude and longitude are used precisely regardless of elevation mode. The actual visual horizon may differ from an ideal sea-level horizon; conventional published times are the intended default.
+
+Offer configurable candle-lighting minutes (including common presets), and end times specified either by custom solar depression (including 7.083°, 8.5°, 16.1°) or by fixed minutes after sunset (including 42, 50, 72); these are distinct methods, not universally equivalent. Support Israel and diaspora observance. Establish rounding rules, treatment of high-latitude cases (where a requested solar event may not occur), and handling of exceptional calendar transitions before implementing production calculations. Return an explicit unavailable result rather than fabricate a time.
+
+Use [Hebcal's published calculation conventions](https://www.hebcal.com/home/4463/candle-lighting-havdalah-fast-times) and [solar methodology](https://www.hebcal.com/home/94/how-accurate-are-candle-lighting-times) as independent reference material.
 
 Use independently validated calendar and solar algorithms. Local civil midnight is not the beginning of a Jewish date. Parashah and festival names should be available for display; verify Israel/diaspora differences, leap years and festival readings.
 
@@ -172,7 +178,7 @@ Deployment target, supported languages, library dependencies and licensing of an
 ## Open decisions
 
 - App name and visual design.
-- Exact timing algorithms, sources, defaults, rounding, high-latitude handling and transition wording.
-- Location selection UX, automatic-location update policy and reminder defaults.
+- Exact timing algorithms, reference fixtures, rounding, high-latitude handling and transition wording. Default calculation convention and elevation mode are agreed.
+- Detailed location selection UX, optional automatic travel detection and reminder defaults.
 - Exact App Intent schema and whether calendar export ships in version 1.
 - Minimum iOS version and distribution/licence (MIT proposed; confirm before adding the licence).
