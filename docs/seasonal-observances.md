@@ -5,7 +5,7 @@ Omer counts (1–49, including weeks and remainder), and the annual start of
 V'tein Tal U'Matar. These are independent of holy-day periods; they must not
 replace, extend or merge a Shabbat or Yom Tov period.
 
-## Proposed presentation and timing (not yet implemented)
+## Presentation and timing
 
 - Each category has its own visibility and notification preference. The
   widget adds the currently relevant seasonal item(s), not a list of future
@@ -15,13 +15,14 @@ replace, extend or merge a Shabbat or Yom Tov period.
   a choice. Friday, explicitly before Shabbat lighting (not simultaneous);
   Saturday, after Shabbat ends and Havdalah according to home custom.
   Decide the exact weekday reminder offset and Friday lead time.
-- Omer: show one present/coming night's count. Keep the previous evening's
-  count visible through local sunrise for the display rollover, then show
-  the coming evening's count. This is a display convention, not the cutoff
-  for counting with a blessing. A missed night can still be counted during
-  the subsequent daytime without a blessing. Consider compact fallback
-  wording showing the previous count for that purpose. Do not fabricate
-  sunrise or a nightfall time where the astronomical engine cannot resolve it.
+- Omer (display selection implemented): show one count. From local civil
+  noon through the following early morning, use “Tonight's count will be”.
+  In the morning before noon, use “Last night's count was” with the same
+  number. Use sunrise only as an approximate, clearly daytime wording
+  boundary, not a religious deadline. The number advances only at noon.
+  A missed night can still be counted during the subsequent daytime without
+  a blessing. If sunrise cannot be calculated, use neutral morning wording.
+  Do not fabricate sunrise or a nightfall time.
 - Ordinary nightfall for the Omer is distinct from Shabbat end. Chabad's
   published default is 6° for ordinary nightfall versus 8.5° for Shabbat
   and Yom Tov end. A separate ordinary-nightfall setting is proposed.
@@ -34,8 +35,10 @@ replace, extend or merge a Shabbat or Yom Tov period.
 - One notification per individual occasion: each Chanukah night, each
   Omer count, one annual prayer switch. No repeated reminders by default.
   Use stable identifiers containing category and Hebrew date (or season),
-  reconcile settings changes without repeat delivery. Decide notification
-  timing on Shabbat/Yom Tov before implementing the notification adapter.
+  reconcile settings changes without repeat delivery. Offer a configurable
+  option to deliver Omer reminders that fall within Shabbat/Yom Tov before
+  the uninterrupted holy-day period begins. Reminder scheduling remains
+  to be implemented.
 - Include seasonal rows in date-range schedules and Shortcuts where enabled;
   widgets show only the present/coming occasion, not all future counts.
 
