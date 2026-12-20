@@ -137,15 +137,20 @@ public struct ScheduleService: Sendable {
         }.map { $0.event }
     }
 
+    /// The single conservative rounding policy used by both the app and diagnostics.
+    public static func displayInstant(_ instant: Date, kind: HolyDayEventKind) -> Date {
+        let minute = instant.timeIntervalSince1970 / 60
+        let rounded = kind == .lightingBeforeSunset ? floor(minute) : ceil(minute)
+        return Date(timeIntervalSince1970: rounded * 60)
+    }
+
     private func scheduled(_ period: HolyDayPeriod) throws -> ScheduledPeriod {
         let raw = try schedule.timedEvents(in: period, at: configuration.location,
                                            preferences: configuration.timing)
         let events = raw.map { item -> TimedHolyDayEvent in
             guard let instant = item.time.instant else { return item }
-            let minute = instant.timeIntervalSince1970 / 60
-            let rounded = item.event.kind == .lightingBeforeSunset ? floor(minute) : ceil(minute)
             return TimedHolyDayEvent(event: item.event,
-                                     time: .available(Date(timeIntervalSince1970: rounded * 60)))
+                                     time: .available(Self.displayInstant(instant, kind: item.event.kind)))
         }
         return ScheduledPeriod(period: period, events: events)
     }

@@ -8,6 +8,10 @@ Status: Swift calculation core, shared schedule service and initial iPhone UI im
 
 Open `iOS/ShabbatTimes.xcodeproj` in Xcode on a Mac, select the ShabbatTimes scheme and an iPhone simulator, then Run. The provisional minimum is iOS 17. No external package dependencies or signing credentials are needed for the simulator. See [iPhone app notes](docs/ios-app.md).
 
+## Solar calculation diagnostics
+
+Generate a full-year CSV of raw solar times, nearest-minute alternatives and conservatively rounded observance events using `swift run solar-year`. See [diagnostic instructions](docs/solar-year-diagnostics.md).
+
 ## Version 1 goals
 
 - Show the next consecutive period of Shabbat and/or Yom Tov, with each relevant candle-lighting time and the final end time.
