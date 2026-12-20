@@ -46,6 +46,7 @@ struct SettingsView: View {
                     }
                     TextField("Location name", text: $place.name)
                     if place.measured {
+                        Text("* Measured location").font(.caption).foregroundStyle(.secondary)
                         LabeledContent("Latitude", value: place.latitude.formatted(.number.precision(.fractionLength(5))))
                         LabeledContent("Longitude", value: place.longitude.formatted(.number.precision(.fractionLength(5))))
                         if let accuracy = place.horizontalAccuracy {

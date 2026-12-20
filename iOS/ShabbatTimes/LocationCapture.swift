@@ -64,7 +64,8 @@ import Combine
             Task { @MainActor in
                 guard let self else { return }
                 let place = places?.first
-                let components = [place?.subLocality, place?.locality, place?.administrativeArea, place?.country]
+                // subLocality may be a ward or landmark, not a geographic subdivision.
+                let components = [place?.locality ?? place?.subLocality, place?.administrativeArea, place?.country]
                     .compactMap { $0 }
                 let name = components.reduce(into: [String]()) { items, part in
                     if !items.contains(part) { items.append(part) }

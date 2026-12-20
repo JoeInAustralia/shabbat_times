@@ -90,6 +90,7 @@ struct ScheduleHome: View {
         VStack(alignment: .leading, spacing: 5) {
             Label(location.displayName, systemImage: "location")
                 .font(.headline)
+                .fixedSize(horizontal: false, vertical: true)
             Text((configuration.observance == .israel ? "Israel" : "Diaspora") + " · " + location.timeZone.identifier)
                 .font(.subheadline)
                 .foregroundStyle(.secondary)
