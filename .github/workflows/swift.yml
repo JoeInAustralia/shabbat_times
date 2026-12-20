@@ -9,3 +9,9 @@ jobs:
       - uses: actions/checkout@v4
       - run: swift --version
       - run: swift test
+  ios-build:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - run: xcodebuild -version
+      - run: xcodebuild -project iOS/ShabbatTimes.xcodeproj -scheme ShabbatTimes -destination 'generic/platform=iOS Simulator' -configuration Debug CODE_SIGNING_ALLOWED=NO build

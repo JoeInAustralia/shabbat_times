@@ -2,7 +2,11 @@
 
 A small, standalone iPhone application for calculating and displaying Shabbat and Yom Tov candle-lighting and end times. Designed for ordinary users, not programmers. No account, server, Lua interpreter or HomeKit setup is needed for the core experience.
 
-Status: Swift calculation core and shared schedule service implemented; no iPhone UI yet. See [schedule service](docs/schedule-service.md). The title is provisional.
+Status: Swift calculation core, shared schedule service and initial iPhone UI implemented. See [schedule service](docs/schedule-service.md). The title is provisional.
+
+## Running the initial app
+
+Open `iOS/ShabbatTimes.xcodeproj` in Xcode on a Mac, select the ShabbatTimes scheme and an iPhone simulator, then Run. The provisional minimum is iOS 17. No external package dependencies or signing credentials are needed for the simulator. See [iPhone app notes](docs/ios-app.md).
 
 ## Version 1 goals
 
