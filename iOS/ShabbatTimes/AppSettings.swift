@@ -71,3 +71,30 @@ struct AppSettings: Codable, Equatable {
     }
     func encoded() throws -> Data { try JSONEncoder().encode(self) }
 }
+
+/// Keep the original app preferences so existing installs do not lose their
+/// location. Mirror them into an App Group for the independently run widget.
+enum WidgetSettingsStore {
+    static let groupID = "group.com.joeinaustralia.shabbattimes"
+    static let key = "shabbatTimes.settings.v1"
+    static let widgetKind = "ShabbatTimesWidget"
+
+    private static var defaults: UserDefaults? {
+        guard FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: groupID) != nil
+        else { return nil }
+        return UserDefaults(suiteName: groupID)
+    }
+
+    static func read() -> AppSettings? {
+        guard let data = defaults?.data(forKey: key) else { return nil }
+        return try? JSONDecoder().decode(AppSettings.self, from: data)
+    }
+
+    /// True only if a new shared copy was actually written.
+    @discardableResult
+    static func publish(_ data: Data) -> Bool {
+        guard let defaults, defaults.data(forKey: key) != data else { return false }
+        defaults.set(data, forKey: key)
+        return true
+    }
+}

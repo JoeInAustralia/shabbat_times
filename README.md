@@ -191,3 +191,11 @@ Deployment target, supported languages, library dependencies and licensing of an
 - Detailed location selection UX, optional automatic travel detection and reminder defaults.
 - Exact App Intent schema and whether calendar export ships in version 1.
 - Minimum iOS version and distribution/licence (MIT proposed; confirm before adding the licence).
+
+### Home Screen widget
+
+The iOS project includes a WidgetKit extension (small, medium and large). Launch the app and save a location before adding **Shabbat & Yom Tov** from the widget gallery. The widget uses the same saved location, observance and rounding as the app. It prepares a two-week timeline and requests a replacement before expiry; exact execution of timeline updates is controlled by iOS.
+
+On a physical iPhone, select the same signing team for both targets in Xcode. Both targets require the App Groups capability and the same group identifier, `group.com.joeinaustralia.shabbattimes`. If your team requires a different identifier, update both entitlements and `WidgetSettingsStore.groupID` together. App Group provisioning depends on the developer account; the unsigned simulator build alone cannot verify provisioning or widget data sharing.
+
+If you travel, change the saved location inside the app; the widget deliberately does not track your location in the background. The small widget prioritizes event times over optional seasonal labels if space is limited.

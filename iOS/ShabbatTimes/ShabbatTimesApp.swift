@@ -1,4 +1,5 @@
 import SwiftUI
+import WidgetKit
 import ShabbatTimesCore
 
 @main
@@ -49,14 +50,23 @@ struct HomeView: View {
             }
             .sheet(isPresented: $editingSettings) {
                 SettingsView(settings: settings) { updated in
-                    do { savedData = try updated.encoded() }
+                    do {
+                        savedData = try updated.encoded()
+                        publishWidgetSettings()
+                    }
                     catch { saveError = true }
                 }
             }
             .alert("Settings could not be saved", isPresented: $saveError) {
                 Button("OK", role: .cancel) {}
             }
+            .onAppear { publishWidgetSettings() }
             .tint(accent)
+        }
+    }
+    private func publishWidgetSettings() {
+        if WidgetSettingsStore.publish(savedData) {
+            WidgetCenter.shared.reloadTimelines(ofKind: WidgetSettingsStore.widgetKind)
         }
     }
 }
