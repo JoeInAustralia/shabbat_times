@@ -2,42 +2,66 @@ import Foundation
 import CoreLocation
 import Combine
 
-/// Explicit one-shot device location, never continuous or background tracking.
+/// Foreground-only location preview. Saving a fix is the caller's decision.
 @MainActor final class LocationCapture: NSObject, ObservableObject, CLLocationManagerDelegate {
     @Published private(set) var result: SavedPlace?
     @Published private(set) var status = ""
     @Published private(set) var busy = false
+    @Published private(set) var confirmed = false
     private let manager = CLLocationManager()
     private let geocoder = CLGeocoder()
-    private var requested = false
+    private var active = false
+    private var updating = false
+    private var session = UUID()
+    private var namedFix: CLLocation?
+    private var latestFix: CLLocation?
+    private var placemark: CLPlacemark?
+    private var lookupInProgress = false
 
     override init() {
         super.init()
         manager.delegate = self
         manager.desiredAccuracy = kCLLocationAccuracyBest
+        manager.distanceFilter = 100
     }
 
     func start() {
-        guard !busy else { return }
-        result = nil
-        status = "Getting location…"
+        stop()
+        active = true
         busy = true
-        requested = false
+        status = "Getting location…"
         authorizeOrRequest()
     }
 
+    func stop() {
+        active = false
+        updating = false
+        session = UUID()
+        manager.stopUpdatingLocation()
+        geocoder.cancelGeocode()
+        lookupInProgress = false
+        namedFix = nil
+        latestFix = nil
+        placemark = nil
+        result = nil
+        confirmed = false
+        busy = false
+        status = ""
+    }
+
     private func authorizeOrRequest() {
-        guard busy else { return }
+        guard active else { return }
         switch manager.authorizationStatus {
         case .notDetermined: manager.requestWhenInUseAuthorization()
         case .authorizedAlways, .authorizedWhenInUse:
-            if !requested { requested = true; manager.requestLocation() }
-        case .restricted, .denied:
-            status = "Location access unavailable. Choose a city or enter coordinates instead."
+            if !updating { updating = true; manager.startUpdatingLocation() }
+        default:
+            manager.stopUpdatingLocation()
+            updating = false
+            result = nil
+            confirmed = false
             busy = false
-        @unknown default:
-            status = "Location unavailable."
-            busy = false
+            status = "Location access unavailable."
         }
     }
 
@@ -46,40 +70,67 @@ import Combine
     }
 
     func locationManager(_ manager: CLLocationManager, didFailWithError error: Error) {
-        guard busy else { return }
-        status = "Could not obtain a location. Try again or choose a city."
+        guard active else { return }
+        confirmed = false
         busy = false
+        status = "Current location unavailable."
     }
 
     func locationManager(_ manager: CLLocationManager, didUpdateLocations locations: [CLLocation]) {
-        guard busy, let fix = locations.last, fix.horizontalAccuracy >= 0 else {
-            status = "No valid location was received."
-            busy = false
+        guard active, let fix = locations.last, fix.horizontalAccuracy >= 0,
+              abs(fix.timestamp.timeIntervalSinceNow) < 60 else { return }
+        latestFix = fix
+        updatePreview()
+    }
+
+    private func updatePreview() {
+        guard active, let fix = latestFix else { return }
+        // Reuse locality metadata nearby, but always calculate from the latest
+        // coordinates. Avoid sending a reverse-geocoding request for every GPS fix.
+        if let namedFix, let placemark,
+           namedFix.distance(from: fix) < 500 {
+            publish(fix, place: placemark)
             return
         }
-        let coordinate = fix.coordinate
-        let elevation: Double? = fix.verticalAccuracy >= 0 ? fix.altitude : nil
-        status = "Looking up the locality…"
+        guard !lookupInProgress else { return }
+        lookupInProgress = true
+        confirmed = false
+        busy = true
+        status = "Looking up locality…"
+        let token = session
         geocoder.reverseGeocodeLocation(fix) { [weak self] places, _ in
             Task { @MainActor in
-                guard let self else { return }
-                let place = places?.first
-                // subLocality may be a ward or landmark, not a geographic subdivision.
-                let components = [place?.locality ?? place?.subLocality, place?.administrativeArea, place?.country]
-                    .compactMap { $0 }
-                let name = components.reduce(into: [String]()) { items, part in
-                    if !items.contains(part) { items.append(part) }
-                }.joined(separator: ", ")
-                let zone = place?.timeZone?.identifier
-                self.result = SavedPlace(name: name.isEmpty ? "Measured location" : name,
-                    latitude: coordinate.latitude, longitude: coordinate.longitude,
-                    timeZoneID: zone ?? TimeZone.current.identifier, countryCode: place?.isoCountryCode,
-                    elevation: elevation, measured: true, horizontalAccuracy: fix.horizontalAccuracy)
-                self.status = zone == nil
-                    ? "Locality or time zone could not be confirmed. Verify the name, time zone and country before saving."
-                    : "Location captured. Review the details, then save."
-                self.busy = false
+                guard let self, self.active, self.session == token else { return }
+                self.lookupInProgress = false
+                self.namedFix = fix
+                self.placemark = places?.first
+                self.publish(fix, place: places?.first)
+                if let latest = self.latestFix, latest.distance(from: fix) > 0 {
+                    if let place = self.placemark, latest.distance(from: fix) < 500 {
+                        self.publish(latest, place: place)
+                    } else if latest.distance(from: fix) >= 500 {
+                        self.updatePreview()
+                    }
+                }
             }
         }
+    }
+
+    private func publish(_ fix: CLLocation, place: CLPlacemark?) {
+        let components = [place?.locality ?? place?.subLocality, place?.administrativeArea, place?.country]
+            .compactMap { $0 }
+        let name = components.reduce(into: [String]()) { items, part in
+            if !items.contains(part) { items.append(part) }
+        }.joined(separator: ", ")
+        let zone = place?.timeZone?.identifier
+        var captured = SavedPlace(name: name, latitude: fix.coordinate.latitude,
+            longitude: fix.coordinate.longitude, timeZoneID: zone ?? TimeZone.current.identifier,
+            countryCode: place?.isoCountryCode, elevation: fix.verticalAccuracy >= 0 ? fix.altitude : nil,
+            measured: true, horizontalAccuracy: fix.horizontalAccuracy)
+        if name.isEmpty { captured.name = captured.coordinateName }
+        result = captured
+        busy = false
+        confirmed = zone != nil
+        status = confirmed ? "" : "Time zone unconfirmed. Select coordinates and verify before saving."
     }
 }

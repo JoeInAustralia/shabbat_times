@@ -14,6 +14,10 @@ struct SavedPlace: Codable, Equatable, Identifiable {
     var id: String { name + timeZoneID }
     var displayName: String { measured ? name + "*" : name }
 
+    var coordinateName: String {
+        String(format: "%.4f°, %.4f°", latitude, longitude)
+    }
+
     var calculationLocation: CalculationLocation {
         get throws {
             try CalculationLocation(name: name, latitude: latitude, longitude: longitude,
@@ -58,14 +62,20 @@ struct AppSettings: Codable, Equatable {
     var configuration: ScheduleConfiguration {
         get throws {
             guard let place else { throw CalculationError.invalidCoordinates }
-            let nightfall: NightfallMethod = endMethod == .degrees ?
-                .solarDepression(degrees: endDegrees) : .minutesAfterSunset(endMinutes)
-            let timing = try TimingPreferences(candleLightingMinutesBeforeSunset: lightingMinutes,
-                                               nightfall: nightfall, useElevation: useElevation)
-            return ScheduleConfiguration(location: try place.calculationLocation, timing: timing,
+            if useElevation && place.elevation == nil { throw CalculationError.missingElevation }
+            return ScheduleConfiguration(location: try place.calculationLocation, timing: try timingPreferences,
                                          festivalPreference: festivalPreference)
         }
     }
+    var timingPreferences: TimingPreferences {
+        get throws {
+            let nightfall: NightfallMethod = endMethod == .degrees ?
+                .solarDepression(degrees: endDegrees) : .minutesAfterSunset(endMinutes)
+            return try TimingPreferences(candleLightingMinutesBeforeSunset: lightingMinutes,
+                                         nightfall: nightfall, useElevation: useElevation)
+        }
+    }
+
     static func decode(_ data: Data) -> AppSettings {
         (try? JSONDecoder().decode(AppSettings.self, from: data)) ?? AppSettings()
     }
