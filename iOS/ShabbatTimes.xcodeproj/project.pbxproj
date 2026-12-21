@@ -4,6 +4,59 @@
  classes = {};
  objectVersion = 56;
  objects = {
+
+  B00000000000000000000001 = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = ShabbatTimesWidget.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+  B00000000000000000000002 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShabbatTimesWidget.swift; sourceTree = "<group>"; };
+  B00000000000000000000003 = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+  B00000000000000000000004 = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = ShabbatTimesWidget.entitlements; sourceTree = "<group>"; };
+  B00000000000000000000005 = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = ShabbatTimes.entitlements; sourceTree = "<group>"; };
+  B00000000000000000000006 = {isa = PBXGroup; children = (B00000000000000000000002, B00000000000000000000003, B00000000000000000000004); path = ShabbatTimesWidget; sourceTree = "<group>"; };
+  B00000000000000000000007 = {isa = PBXBuildFile; fileRef = B00000000000000000000002; };
+  B00000000000000000000008 = {isa = PBXBuildFile; fileRef = A00000000000000000000020; };
+  B00000000000000000000009 = {isa = PBXBuildFile; productRef = B00000000000000000000010; };
+  B00000000000000000000010 = {isa = XCSwiftPackageProductDependency; package = A00000000000000000000016; productName = ShabbatTimesCore; };
+  B00000000000000000000011 = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (B00000000000000000000007, B00000000000000000000008); runOnlyForDeploymentPostprocessing = 0; };
+  B00000000000000000000012 = {isa = PBXFrameworksBuildPhase; buildActionMask = 2147483647; files = (B00000000000000000000009); runOnlyForDeploymentPostprocessing = 0; };
+  B00000000000000000000013 = {isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+  B00000000000000000000014 = {isa = PBXNativeTarget; buildConfigurationList = B00000000000000000000015; buildPhases = (B00000000000000000000011, B00000000000000000000012, B00000000000000000000013); buildRules = (); dependencies = (); name = ShabbatTimesWidget; packageProductDependencies = (B00000000000000000000010); productName = ShabbatTimesWidget; productReference = B00000000000000000000001; productType = "com.apple.product-type.app-extension"; };
+  B00000000000000000000015 = {isa = XCConfigurationList; buildConfigurations = (B00000000000000000000016, B00000000000000000000017); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
+  B00000000000000000000018 = {isa = PBXContainerItemProxy; containerPortal = A00000000000000000000001; proxyType = 1; remoteGlobalIDString = B00000000000000000000014; remoteInfo = ShabbatTimesWidget; };
+  B00000000000000000000019 = {isa = PBXTargetDependency; target = B00000000000000000000014; targetProxy = B00000000000000000000018; };
+  B00000000000000000000020 = {isa = PBXBuildFile; fileRef = B00000000000000000000001; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+  B00000000000000000000021 = {isa = PBXCopyFilesBuildPhase; buildActionMask = 2147483647; dstPath = ""; dstSubfolderSpec = 13; files = (B00000000000000000000020); name = "Embed App Extensions"; runOnlyForDeploymentPostprocessing = 0; };
+  B00000000000000000000016 = {isa = XCBuildConfiguration; name = Debug; buildSettings = {
+   APPLICATION_EXTENSION_API_ONLY = YES;
+   CODE_SIGN_STYLE = Automatic;
+   CODE_SIGN_ENTITLEMENTS = ShabbatTimesWidget/ShabbatTimesWidget.entitlements;
+   CURRENT_PROJECT_VERSION = 1;
+   GENERATE_INFOPLIST_FILE = YES;
+   INFOPLIST_FILE = ShabbatTimesWidget/Info.plist;
+   IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+   MARKETING_VERSION = 0.1.0;
+   PRODUCT_BUNDLE_IDENTIFIER = com.joeinaustralia.shabbattimes.widget;
+   PRODUCT_NAME = "$(TARGET_NAME)";
+   SKIP_INSTALL = YES;
+   SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+   SWIFT_VERSION = 5.0;
+   TARGETED_DEVICE_FAMILY = 1;
+  }; };
+  B00000000000000000000017 = {isa = XCBuildConfiguration; name = Release; buildSettings = {
+   APPLICATION_EXTENSION_API_ONLY = YES;
+   CODE_SIGN_STYLE = Automatic;
+   CODE_SIGN_ENTITLEMENTS = ShabbatTimesWidget/ShabbatTimesWidget.entitlements;
+   CURRENT_PROJECT_VERSION = 1;
+   GENERATE_INFOPLIST_FILE = YES;
+   INFOPLIST_FILE = ShabbatTimesWidget/Info.plist;
+   IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+   MARKETING_VERSION = 0.1.0;
+   PRODUCT_BUNDLE_IDENTIFIER = com.joeinaustralia.shabbattimes.widget;
+   PRODUCT_NAME = "$(TARGET_NAME)";
+   SKIP_INSTALL = YES;
+   SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+   SWIFT_VERSION = 5.0;
+   TARGETED_DEVICE_FAMILY = 1;
+  }; };
+
   A00000000000000000000020 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppSettings.swift; sourceTree = "<group>"; };
   A00000000000000000000030 = {isa = PBXBuildFile; fileRef = A00000000000000000000020; };
   A00000000000000000000021 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocationCapture.swift; sourceTree = "<group>"; };
@@ -14,18 +67,18 @@
   A00000000000000000000033 = {isa = PBXBuildFile; fileRef = A00000000000000000000023; };
   A00000000000000000000006 = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = ShabbatTimes.app; sourceTree = BUILT_PRODUCTS_DIR; };
   A00000000000000000000018 = {isa = PBXBuildFile; productRef = A00000000000000000000017; };
-  A00000000000000000000002 = {isa = PBXGroup; children = (A00000000000000000000003, A00000000000000000000004); sourceTree = "<group>"; };
-  A00000000000000000000003 = {isa = PBXGroup; children = (A00000000000000000000020, A00000000000000000000021, A00000000000000000000022, A00000000000000000000023); path = ShabbatTimes; sourceTree = "<group>"; };
-  A00000000000000000000004 = {isa = PBXGroup; children = (A00000000000000000000006); name = Products; sourceTree = "<group>"; };
+  A00000000000000000000002 = {isa = PBXGroup; children = (A00000000000000000000003, B00000000000000000000006, A00000000000000000000004); sourceTree = "<group>"; };
+  A00000000000000000000003 = {isa = PBXGroup; children = (A00000000000000000000020, A00000000000000000000021, A00000000000000000000022, A00000000000000000000023, B00000000000000000000005); path = ShabbatTimes; sourceTree = "<group>"; };
+  A00000000000000000000004 = {isa = PBXGroup; children = (A00000000000000000000006, B00000000000000000000001); name = Products; sourceTree = "<group>"; };
   A00000000000000000000007 = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (A00000000000000000000030, A00000000000000000000031, A00000000000000000000032, A00000000000000000000033); runOnlyForDeploymentPostprocessing = 0; };
   A00000000000000000000008 = {isa = PBXFrameworksBuildPhase; buildActionMask = 2147483647; files = (A00000000000000000000018); runOnlyForDeploymentPostprocessing = 0; };
   A00000000000000000000009 = {isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
   A00000000000000000000005 = {
    isa = PBXNativeTarget;
    buildConfigurationList = A00000000000000000000011;
-   buildPhases = (A00000000000000000000007, A00000000000000000000008, A00000000000000000000009);
+   buildPhases = (A00000000000000000000007, A00000000000000000000008, A00000000000000000000009, B00000000000000000000021);
    buildRules = ();
-   dependencies = ();
+   dependencies = (B00000000000000000000019);
    name = ShabbatTimes;
    packageProductDependencies = (A00000000000000000000017);
    productName = ShabbatTimes;
@@ -34,7 +87,7 @@
   };
   A00000000000000000000001 = {
    isa = PBXProject;
-   attributes = {BuildIndependentTargetsInParallel = 1; LastUpgradeCheck = 1600; TargetAttributes = {A00000000000000000000005 = {CreatedOnToolsVersion = 16.0; }; }; };
+   attributes = {BuildIndependentTargetsInParallel = 1; LastUpgradeCheck = 1600; TargetAttributes = {A00000000000000000000005 = {CreatedOnToolsVersion = 16.0; SystemCapabilities = {com.apple.ApplicationGroups.iOS = {enabled = 1;};}; }; B00000000000000000000014 = {CreatedOnToolsVersion = 16.0; SystemCapabilities = {com.apple.ApplicationGroups.iOS = {enabled = 1;};}; }; }; };
    buildConfigurationList = A00000000000000000000010;
    compatibilityVersion = "Xcode 14.0";
    developmentRegion = en;
@@ -45,7 +98,7 @@
    productRefGroup = A00000000000000000000004;
    projectDirPath = "";
    projectRoot = "";
-   targets = (A00000000000000000000005);
+   targets = (A00000000000000000000005, B00000000000000000000014);
   };
   A00000000000000000000016 = {isa = XCLocalSwiftPackageReference; relativePath = ".."; };
   A00000000000000000000017 = {isa = XCSwiftPackageProductDependency; package = A00000000000000000000016; productName = ShabbatTimesCore; };
@@ -55,6 +108,7 @@
   A00000000000000000000013 = {isa = XCBuildConfiguration; name = Release; buildSettings = { CLANG_ENABLE_MODULES = YES; SDKROOT = iphoneos; IPHONEOS_DEPLOYMENT_TARGET = 17.0; SWIFT_COMPILATION_MODE = wholemodule; }; };
   A00000000000000000000014 = {isa = XCBuildConfiguration; name = Debug; buildSettings = {
    CODE_SIGN_STYLE = Automatic;
+   CODE_SIGN_ENTITLEMENTS = ShabbatTimes/ShabbatTimes.entitlements;
    CURRENT_PROJECT_VERSION = 1;
    GENERATE_INFOPLIST_FILE = YES;
    INFOPLIST_KEY_CFBundleDisplayName = "Shabbat Times";
@@ -71,6 +125,7 @@
   }; };
   A00000000000000000000015 = {isa = XCBuildConfiguration; name = Release; buildSettings = {
    CODE_SIGN_STYLE = Automatic;
+   CODE_SIGN_ENTITLEMENTS = ShabbatTimes/ShabbatTimes.entitlements;
    CURRENT_PROJECT_VERSION = 1;
    GENERATE_INFOPLIST_FILE = YES;
    INFOPLIST_KEY_CFBundleDisplayName = "Shabbat Times";
