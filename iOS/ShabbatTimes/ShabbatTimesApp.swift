@@ -15,30 +15,41 @@ struct HomeView: View {
     @State private var editingSettings = false
     @State private var saveError = false
 
+    @State private var selectingPlace = false
+    @State private var preview: SavedPlace?
+    @State private var live = false
+    @State private var errorMessage = ""
+    @StateObject private var capture = LocationCapture()
+
     private var settings: AppSettings { AppSettings.decode(savedData) }
+    private var displayedPlace: SavedPlace? { live ? capture.result : (preview ?? settings.place) }
+    private var displayedSettings: AppSettings {
+        var value = settings
+        value.place = displayedPlace
+        return value
+    }
+    private var isPreview: Bool { live || preview != nil }
+    private var canSave: Bool {
+        displayedPlace != nil && (!live || capture.confirmed) &&
+        (!settings.useElevation || displayedPlace?.elevation != nil)
+    }
     private let accent = Color(red: 0.15, green: 0.43, blue: 0.44)
 
     var body: some View {
         NavigationStack {
-            Group {
-                if settings.place == nil {
-                    ContentUnavailableView {
-                        Label("Set your location", systemImage: "location")
-                    } description: {
-                        Text("Calculate Shabbat and Yom Tov times for your city, or use your precise location.")
-                    } actions: {
-                        Button("Choose location") { editingSettings = true }
-                            .buttonStyle(.borderedProminent)
-                    }
-                } else if let configuration = try? settings.configuration {
+            VStack(spacing: 0) {
+                locationControls
+                if let configuration = try? displayedSettings.configuration {
                     TimelineView(.periodic(from: .now, by: 60)) { context in
-                        // Use the actual instant on launch/resume; timeline also updates while open.
-                        ScheduleHome(settings: settings, configuration: configuration, now: context.date)
+                        ScheduleHome(settings: displayedSettings, configuration: configuration, now: context.date)
                     }
                     .id(scenePhase == .active)
+                } else if displayedPlace == nil {
+                    ContentUnavailableView(live ? "Getting current location" : "Set your location",
+                        systemImage: "location",
+                        description: Text(live ? capture.status : "Choose a city or use your current location."))
                 } else {
-                    ContentUnavailableView("Check your settings", systemImage: "exclamationmark.triangle",
-                                           description: Text("The saved calculation settings are invalid."))
+                    ContentUnavailableView("Check your settings", systemImage: "exclamationmark.triangle")
                 }
             }
             .navigationTitle("Shabbat Times")
@@ -49,19 +60,95 @@ struct HomeView: View {
                 }
             }
             .sheet(isPresented: $editingSettings) {
-                SettingsView(settings: settings) { updated in
-                    do {
-                        savedData = try updated.encoded()
-                        publishWidgetSettings()
-                    }
-                    catch { saveError = true }
+                SettingsView(settings: settings) { updated in persist(updated) }
+            }
+            .sheet(isPresented: $selectingPlace) {
+                PlacePicker(initial: displayedPlace ?? settings.place) { chosen in
+                    live = false
+                    capture.stop()
+                    preview = chosen
                 }
             }
             .alert("Settings could not be saved", isPresented: $saveError) {
                 Button("OK", role: .cancel) {}
-            }
+            } message: { Text(errorMessage) }
             .onAppear { publishWidgetSettings() }
+            .onChange(of: scenePhase) { _, phase in
+                if live {
+                    if phase == .active { capture.start() }
+                    else if phase == .background { capture.stop() }
+                }
+                if phase == .active {
+                    WidgetCenter.shared.reloadTimelines(ofKind: WidgetSettingsStore.widgetKind)
+                }
+            }
             .tint(accent)
+        }
+    }
+
+    private var locationControls: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            if let place = displayedPlace {
+                Text((live ? "Current location: " : isPreview ? "Preview: " : "Saved location: ") + place.displayName)
+                    .font(.headline)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            HStack {
+                Button("Current location", systemImage: "location") {
+                    preview = nil
+                    live = true
+                    capture.start()
+                }
+                Button("Select location", systemImage: "mappin.and.ellipse") { selectingPlace = true }
+            }
+            .buttonStyle(.bordered)
+            .font(.subheadline)
+            if live && !capture.status.isEmpty {
+                Text(capture.status).font(.caption).foregroundStyle(.secondary)
+            }
+            if settings.useElevation, displayedPlace != nil, displayedPlace?.elevation == nil {
+                Text("Elevation unavailable. Enter an elevation or turn off elevation correction in Settings.")
+                    .font(.caption).foregroundStyle(.secondary)
+            }
+            if isPreview {
+                HStack {
+                    Button("Save") {
+                        var updated = settings
+                        updated.place = displayedPlace
+                        if persist(updated) { cancelPreview() }
+                    }
+                    .buttonStyle(.borderedProminent)
+                    .disabled(!canSave)
+                    Button("Cancel", action: cancelPreview).buttonStyle(.bordered)
+                }
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.horizontal, 20)
+        .padding(.vertical, 10)
+    }
+
+    private func cancelPreview() {
+        live = false
+        capture.stop()
+        preview = nil
+    }
+
+    @discardableResult
+    private func persist(_ updated: AppSettings) -> Bool {
+        do {
+            _ = try updated.timingPreferences
+            if let place = updated.place {
+                _ = try updated.configuration
+                if updated.useElevation && place.elevation == nil { throw CalculationError.missingElevation }
+            }
+            savedData = try updated.encoded()
+            publishWidgetSettings()
+            return true
+        } catch {
+            errorMessage = "Check location, elevation and calculation preferences."
+            saveError = true
+            return false
         }
     }
     private func publishWidgetSettings() {
@@ -98,20 +185,11 @@ struct ScheduleHome: View {
 
     private var locationHeader: some View {
         VStack(alignment: .leading, spacing: 5) {
-            Label(location.displayName, systemImage: "location")
-                .font(.headline)
-                .fixedSize(horizontal: false, vertical: true)
             Text((configuration.observance == .israel ? "Israel" : "Diaspora") + " · " + location.timeZone.identifier)
                 .font(.subheadline)
                 .foregroundStyle(.secondary)
             if location.source == .measured {
-                Text("* Measured location. Update when travelling.")
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-            } else {
-                Text("Times are for the saved location. Update when travelling.")
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
+                Text("* Measured location").font(.caption).foregroundStyle(.secondary)
             }
         }
         .accessibilityElement(children: .combine)

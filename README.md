@@ -46,7 +46,7 @@ Represent a calculation location by a display name, latitude/longitude, optional
 
 Calculate solar events as absolute instants, using the selected location's civil date; format them with the offset for that instant, not today's offset. Use named time zones and system date/calendar facilities. Test daylight-saving changes, half-hour and other fractional offsets, southern and northern hemispheres, year boundaries, and times close to midnight. Do not silently substitute the device's location or time zone for the selected one.
 
-When location verification is requested but unavailable, show the last known calculation location and indicate that it is not confirmed current. On changing the selected location, regenerate the schedule, invalidate widgets, and replace the app's scheduled reminders. Show the calculation location on widgets and exports. A timezone change alone is not sufficient to detect travel.
+When location verification is requested but unavailable, show the last known calculation location and indicate that it is not confirmed current. On saving a location, regenerate the widget schedule (and, once implemented, replace scheduled reminders). Temporary lookups change only the app display. Show the calculation location on widgets and exports. A timezone change alone is not sufficient to detect travel.
 
 ### Calculation conventions
 
@@ -194,8 +194,10 @@ Deployment target, supported languages, library dependencies and licensing of an
 
 ### Home Screen widget
 
-The iOS project includes a WidgetKit extension (small, medium and large). Launch the app and save a location before adding **Shabbat & Yom Tov** from the widget gallery. The widget uses the same saved location, observance and rounding as the app. It prepares a two-week timeline and requests a replacement before expiry; exact execution of timeline updates is controlled by iOS.
+The iOS project includes a WidgetKit extension (small, medium and large). Launch the app and save a location before adding **Shabbat & Yom Tov** from the widget gallery. The widget uses the same saved location, observance and rounding as the app. It prepares a two-week timeline and requests a replacement about every six hours; exact execution of timeline updates is controlled by iOS.
 
 On a physical iPhone, select the same signing team for both targets in Xcode. Both targets require the App Groups capability and the same group identifier, `group.com.joeinaustralia.shabbattimes`. If your team requires a different identifier, update both entitlements and `WidgetSettingsStore.groupID` together. App Group provisioning depends on the developer account; the unsigned simulator build alone cannot verify provisioning or widget data sharing.
 
-If you travel, change the saved location inside the app; the widget deliberately does not track your location in the background. The small widget prioritizes event times over optional seasonal labels if space is limited.
+Use **Current location** or **Select location** on the main screen to preview times. Save commits the displayed concrete location to the widget; Cancel restores the previously saved place. Current location updates while the app is open, not in the background. Settings controls calculation customs rather than the selected location.
+
+If location permission extends to widgets, the widget attempts a brief location check during timeline refreshes. It warns when the phone appears more than 25 km from the saved location, taking the estimated accuracy into account; it never automatically changes the saved location. If it cannot confirm the distance, it indicates that the location is not verified. iOS controls refresh frequency, so the warning is not a real-time travel alert. The small widget prioritizes event times over optional seasonal labels, and the medium widget uses two columns for longer periods.
